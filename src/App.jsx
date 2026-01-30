@@ -1,39 +1,37 @@
-import { useEffect, useState } from "react"
-import NoteForm from "./components/NoteForm"
-import NotesList from "./components/NotesList"
-import Navbar from "./components/Navbar"
-
+import {  useEffect, useState } from "react";
+import NoteForm from "./components/NoteForm";
+import NotesList from "./components/NotesList";
+import Navbar from "./components/Navbar";
 
 function App() {
-  const [notes, setNotes] = useState(()=>{
-    //check localstorage initial
-    const saved = localStorage.getItem("notes")
-    //if yes then parse; else emepty array start
-    return saved ? JSON.parse(saved) : []
+  const [notes, setNotes] = useState(() => {
+    const saved = localStorage.getItem("notes");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [search, setSearch] = useState("")
+
+  const filteredNotes = notes.filter((note)=>{
+    return(
+    note.title.toLowerCase().includes(search.toLowerCase()) || note.content.toLowerCase().includes(search.toLowerCase())
+    )
   })
-  useEffect(()=>{
-    localStorage.setItem("notes", JSON.stringify(notes))
-  }, [notes])
+  useEffect(() => {
+    localStorage.setItem("notes", JSON.stringify(notes));
+  }, [notes]);
 
+  const addNote = (note) => setNotes((prev) => [note, ...prev]);
+  const deleteNote = (id) =>
+    setNotes((prev) => prev.filter((n) => n.id !== id));
 
-  const addNote = (note) => {
-    setNotes((prevNotes)=> [note, ...prevNotes])
-  }
-  const deleteNote = (id) =>{
-    setNotes((prevNotes) => prevNotes.filter((note)=> note.id !== id))
-  }
   return (
-    // bg-linear-120 from-slate-400 to-slate-700 
-    <>
-      <div className="   max-w-6xl mx-auto min-h-screen ">
-        <div className="p-7">
-        <Navbar />
-        <NoteForm onAdd={addNote}/>
-        <NotesList notes={notes} deleteNote={deleteNote}/>
-        </div>
+    <div className="min-h-screen bg-linear-to-b from-slate-200 via-slate-300 to-slate-400">
+      <div className="max-w-5xl mx-auto p-6">
+        <Navbar search={search} setSearch={setSearch} />
+        <NoteForm onAdd={addNote} />
+        <NotesList  notes={filteredNotes} deleteNote={deleteNote} />
       </div>
-    </>
-  )
+    </div>
+  );
 }
 
-export default App
+export default App;
